@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TUYUL BING — Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg:     #0d1117;
+    --card:   #161d27;
+    --border: #1e2a38;
+    --cyan:   #00c8e8;
+    --green:  #22d45e;
+    --gold:   #d4a017;
+    --red:    #e84040;
+    --text:   #c8d6e5;
+    --muted:  #556070;
+  }
+
+  body {
+    background: var(--bg);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(180deg, #0e141d 0%, #111820 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 16px 20px 14px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .header h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 4px;
+  }
+  .header p {
+    font-size: 0.64rem;
+    letter-spacing: 4px;
+    color: #556070;
+    margin-top: 3px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* ── WELCOME ── */
+  .welcome {
+    background: #0a1520;
+    border-bottom: 1px solid var(--border);
+    padding: 7px 20px;
+    text-align: center;
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* ── POPUP WARNING ── */
+  .popup-warn {
+    background: #1a1200;
+    border-bottom: 1px solid #4a3000;
+    padding: 8px 16px;
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--gold);
+    font-weight: 600;
+    letter-spacing: 1px;
+    display: none;
+    flex-shrink: 0;
+  }
+  .popup-warn.show { display: block; }
+
+  /* ── MAIN ── */
+  main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 560px;
+    margin: 0 auto;
+    width: 100%;
+    padding-bottom: 8px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    transition: border-color 0.4s, box-shadow 0.4s;
+  }
+  .card.active {
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0,200,232,0.08);
+  }
+  .card.done {
+    border-color: var(--green);
+    box-shadow: 0 0 16px rgba(34,212,94,0.07);
+  }
+  .card.disabled-card { opacity: 0.45; pointer-events: none; }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .badge {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 5px 13px;
+    border-radius: 30px;
+    background: var(--cyan);
+    color: #0d1117;
+  }
+
+  /* toggle */
+  .toggle {
+    width: 50px; height: 26px;
+    background: var(--green);
+    border-radius: 20px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    top: 3px; right: 3px;
+    transition: all 0.25s;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.5);
+  }
+  .toggle.off { background: #252e3c; }
+  .toggle.off::after { right: auto; left: 3px; }
+
+  /* field */
+  .lbl {
+    font-size: 0.64rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .inp {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 9px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+  .inp:focus { border-color: var(--cyan); }
+  .inp:disabled { opacity: 0.4; cursor: not-allowed; }
+  .inp::-webkit-outer-spin-button,
+  .inp::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  /* status */
+  .stat {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 12px 0 6px;
+    font-weight: 500;
+    min-height: 20px;
+    transition: color 0.3s;
+  }
+  .stat.live { color: var(--cyan); }
+  .stat.ok   { color: var(--green); }
+
+  /* progress */
+  .prog-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .prog-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .prog-of {
+    font-size: 0.68rem;
+    color: var(--muted);
+    font-family: 'Orbitron', monospace;
+  }
+  .mis-lbl {
+    font-size: 0.64rem;
+    letter-spacing: 2px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .bar {
+    background: var(--border);
+    border-radius: 4px;
+    height: 5px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+
+  /* ── SCROLL PREVIEW ── */
+  .preview {
+    display: none;
+    background: #080e15;
+    border: 1px solid #1e2a38;
+    border-radius: 8px;
+    height: 80px;
+    overflow: hidden;
+    position: relative;
+  }
+  .preview.on { display: block; }
+
+  .p-inner {
+    position: absolute;
+    width: 100%;
+    padding: 10px 12px 0;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .p-line {
+    height: 5px;
+    border-radius: 3px;
+    background: #1e2a38;
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+  .p-line.s { width: 45%; }
+  .p-line.m { width: 72%; }
+  .p-line.l { width: 90%; }
+  .p-line.f { width: 100%; }
+
+  .p-cursor {
+    position: absolute;
+    bottom: 7px; right: 10px;
+    width: 7px; height: 7px;
+    background: var(--cyan);
+    border-radius: 50%;
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.3;transform:scale(0.7)} }
+
+  /* ── FINISH BANNER ── */
+  .finish {
+    display: none;
+    background: linear-gradient(135deg, #0c2018, #081520);
+    border: 1px solid var(--green);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .finish.on { display: block; }
+  .finish-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.82rem;
+    color: var(--green);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  .finish-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ── LOG BOX ── */
+  .log-box {
+    background: #080e15;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    max-height: 80px;
+    overflow-y: auto;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    font-family: 'Rajdhani', sans-serif;
+    line-height: 1.6;
+  }
+  .log-box::-webkit-scrollbar { width: 3px; }
+  .log-box::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .log-entry { color: var(--muted); }
+  .log-entry.cyan { color: var(--cyan); }
+  .log-entry.green { color: var(--green); }
+  .log-entry.gold { color: var(--gold); }
+
+  /* ── FOOTER ── */
+  footer {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .btn-row { display: flex; }
+
+  .btn-mulai {
+    flex: 1;
+    background: var(--green);
+    color: #fff;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 19px;
+    border: none;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background 0.2s;
+  }
+  .btn-mulai:hover { background: #1db84a; }
+  .btn-mulai:disabled { background: #122010; color: #304030; cursor: not-allowed; }
+
+  .btn-jeda {
+    background: var(--gold);
+    color: #0d1117;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 19px 20px;
+    border: none;
+    border-left: 2px solid #0d1117;
+    cursor: pointer;
+    text-transform: uppercase;
+    display: none;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-jeda:hover { background: #c49010; }
+  .btn-jeda.on { display: block; }
+
+  .btn-stop {
+    background: #200a0a;
+    color: var(--red);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 12px;
+    border: none;
+    border-left: 2px solid #0d1117;
+    cursor: pointer;
+    text-transform: uppercase;
+    display: none;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-stop:hover { background: #2e0f0f; }
+  .btn-stop.on { display: block; }
+
+  .btn-logout {
+    background: var(--bg);
+    color: var(--red);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 13px;
+    border: none;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .btn-logout:hover { color: #ff7070; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>TUYUL BING</h1>
+  <p>BAGAS JADI PRABU</p>
+</div>
+<div class="welcome" id="welcome">Selamat datang, —</div>
+<div class="popup-warn" id="popWarn">
+  ⚠️ IZINKAN POP-UP di browser Anda agar bot bisa membuka tab otomatis!
+</div>
+
+<main>
+
+  <!-- MSN ENGINE -->
+  <div class="card" id="cardM">
+    <div class="card-head">
+      <span class="badge">MSN ENGINE</span>
+      <div class="toggle" id="togM" onclick="togCard(this,'M')"></div>
+    </div>
+
+    <label class="lbl">TARGET BACA</label>
+    <input class="inp" type="number" id="tgtM" value="10" min="1" max="999">
+
+    <div class="row2">
+      <div>
+        <label class="lbl">MIN (DETIK)</label>
+        <input class="inp" type="number" id="minM" value="8" min="1" max="60">
+      </div>
+      <div>
+        <label class="lbl">MAX (DETIK)</label>
+        <input class="inp" type="number" id="maxM" value="15" min="1" max="60">
+      </div>
+    </div>
+
+    <div class="stat" id="statM">Standby...</div>
+
+    <div class="prog-row">
+      <div class="prog-num"><span id="doneM">0</span><span class="prog-of" id="ofM">/10</span></div>
+      <div class="mis-lbl">MSN MISSION</div>
+    </div>
+    <div class="bar"><div class="fill" id="fillM"></div></div>
+
+    <div class="preview" id="prevM">
+      <div class="p-inner" id="innerM">
+        <div class="p-line f"></div><div class="p-line l"></div>
+        <div class="p-line m"></div><div class="p-line f"></div>
+        <div class="p-line s"></div><div class="p-line l"></div>
+        <div class="p-line f"></div><div class="p-line m"></div>
+        <div class="p-line l"></div><div class="p-line f"></div>
+        <div class="p-line s"></div><div class="p-line m"></div>
+        <div class="p-line f"></div><div class="p-line l"></div>
+        <div class="p-line m"></div>
+      </div>
+      <div class="p-cursor"></div>
+    </div>
+  </div>
+
+  <!-- BING ENGINE -->
+  <div class="card" id="cardB">
+    <div class="card-head">
+      <span class="badge">BING ENGINE</span>
+      <div class="toggle" id="togB" onclick="togCard(this,'B')"></div>
+    </div>
+
+    <label class="lbl">TARGET PENCARIAN</label>
+    <input class="inp" type="number" id="tgtB" value="20" min="1" max="999">
+
+    <div class="row2">
+      <div>
+        <label class="lbl">MIN (DETIK)</label>
+        <input class="inp" type="number" id="minB" value="8" min="1" max="60">
+      </div>
+      <div>
+        <label class="lbl">MAX (DETIK)</label>
+        <input class="inp" type="number" id="maxB" value="15" min="1" max="60">
+      </div>
+    </div>
+
+    <div class="stat" id="statB">Menunggu MSN...</div>
+
+    <div class="prog-row">
+      <div class="prog-num"><span id="doneB">0</span><span class="prog-of" id="ofB">/20</span></div>
+      <div class="mis-lbl">BING MISSION</div>
+    </div>
+    <div class="bar"><div class="fill" id="fillB"></div></div>
+
+    <div class="preview" id="prevB">
+      <div class="p-inner" id="innerB">
+        <div class="p-line f"></div><div class="p-line l"></div>
+        <div class="p-line m"></div><div class="p-line f"></div>
+        <div class="p-line s"></div><div class="p-line l"></div>
+        <div class="p-line f"></div><div class="p-line m"></div>
+        <div class="p-line l"></div><div class="p-line f"></div>
+        <div class="p-line s"></div><div class="p-line m"></div>
+        <div class="p-line f"></div><div class="p-line l"></div>
+        <div class="p-line m"></div>
+      </div>
+      <div class="p-cursor"></div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY LOG -->
+  <div class="card" style="padding:14px 16px;">
+    <label class="lbl" style="margin-bottom:8px;">📋 ACTIVITY LOG</label>
+    <div class="log-box" id="logBox">
+      <div class="log-entry">— Siap menjalankan misi —</div>
+    </div>
+  </div>
+
+  <!-- FINISH BANNER -->
+  <div class="finish" id="finishBanner">
+    <div class="finish-title">🏆 MISI BERHASIL SELESAI!</div>
+    <div class="finish-sub">Semua target MSN & Bing tercapai</div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="btn-row">
+    <button class="btn-mulai" id="btnMulai" onclick="launch()">MULAI MISI</button>
+    <button class="btn-jeda" id="btnJeda"  onclick="togglePause()">JEDA</button>
+    <button class="btn-stop" id="btnStop"  onclick="stopAll()">STOP</button>
+  </div>
+  <button class="btn-logout" onclick="doLogout()">LOGOUT</button>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   AUTH
+═══════════════════════════════════════════ */
+const user = sessionStorage.getItem('tbUser');
+if (!user) window.location.href = 'login.html';
+else document.getElementById('welcome').textContent = 'Selamat datang, ' + user + ' 👾';
+
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const MSN_LINKS = [
+  "https://www.msn.com/en-gb/health/nutrition/ultra-processed-foods-have-more-in-common-with-cigarettes-than-fruit/ar-AA1Vz4Fg",
+  "https://www.msn.com/en-gb/entertainment/tv/jeremy-clarkson-reveals-filming-for-clarkson-s-farm-has-stopped/ar-AA1X2iJn",
+  "https://www.msn.com/en-gb/cars/news/councils-ban-20-too-big-vehicles-from-car-parks-in-2026-full-list/ar-AA1W3uce",
+  "https://www.msn.com/en-gb/money/other/households-urged-to-never-plug-5-everyday-appliances-into-extension-leads-or-risk-fire/ar-AA1X1ezu",
+  "https://www.msn.com/en-gb/money/other/trump-s-iran-strikes-threaten-to-send-petrol-prices-soaring-and-rip-through-global-trade/ar-AA1Xgsr1",
+  "https://www.msn.com/en-gb/foodanddrink/other/i-asked-chefs-what-the-best-supermarket-butter-is-they-both-said-the-same-thing/ar-AA1VXajc",
+  "https://www.msn.com/en-gb/money/other/the-0-01pc-rule-that-could-transform-your-spending/ar-AA1Np9WX",
+  "https://www.msn.com/en-gb/sport/motorsports/formula-one-to-revise-controversial-rule-at-centre-of-mercedes-engine-row/ar-AA1Xg1kU",
+  "https://www.msn.com/en-gb/news/world/blaze-breaks-out-at-luxury-dubai-hotel-during-iran-air-attack/ar-AA1XgzNO",
+  "https://www.msn.com/en-gb/health/nutrition/how-dark-chocolate-can-protect-your-heart-gut-and-brain-and-the-best-bars-to-buy/ar-AA1XfJBW",
+  "https://www.msn.com/en-gb/news/world/lost-continent-unlike-anything-found-today-discovered-off-the-coast-of-australia/ar-AA1X2znl",
+  "https://www.msn.com/en-gb/news/uknews/uk-should-resist-being-dragged-into-war-after-iran-strikes-says-labour-mp/ar-AA1XfINB",
+  "https://www.msn.com/en-gb/health/other/this-is-the-struggling-capital-of-old-age-britain-soon-the-whole-country-will-be-the-same/ar-AA1Xfn4y",
+  "https://www.msn.com/en-gb/weather/topstories/met-office-names-uk-areas-facing-snow-on-sunday/ar-AA1Xe9YG",
+  "https://www.msn.com/en-gb/foodanddrink/other/the-30-best-breakfasts-in-london/ar-BB1qPDT8",
+  "https://www.msn.com/en-gb/news/uknews/farage-and-badenoch-back-trump-after-labour-mps-say-iran-strikes-unlawful/ar-AA1Xg5ws",
+  "https://www.msn.com/en-gb/lifestyle/family/what-viral-monkey-punch-teaches-us-about-gentle-parenting/ar-AA1X9ddK",
+  "https://www.msn.com/en-gb/health/other/the-science-behind-rfk-jr-s-new-diet-advice-and-it-s-not-all-wild/ar-AA1TWkcF",
+  "https://www.msn.com/en-gb/sport/football/man-city-xi-vs-leeds-starting-lineup-and-confirmed-team-news/ar-AA1X7xQr",
+  "https://www.msn.com/en-gb/foodanddrink/recipes/individual-toad-in-the-hole/ar-AA1PRoBJ",
+  "https://www.msn.com/en-gb/cars/news/20-cars-that-aren-t-as-good-as-you-think/ss-AA1PQJPT",
+  "https://www.msn.com/en-gb/lifestyle/shopping/gamercard-review-get-your-retro-fix-with-this-no-frills-device/ar-AA1VYGWQ",
+  "https://www.msn.com/en-gb/news/world/us-attack-on-iran-is-moment-of-extreme-peril-for-world-with-the-uk-impacted/ar-AA1XgkXi",
+  "https://www.msn.com/en-gb/travel/news/easter-s-cheapest-holiday-destination-is-4-hours-from-uk-with-25c-and-2-pints/ar-AA1WUJCi",
+  "https://www.msn.com/en-gb/cars/news/the-brilliant-car-designs-of-giorgetto-giugiaro/ss-AA1T6rkG",
+  "https://www.msn.com/en-gb/news/world/can-the-us-force-regime-change-upon-iran-and-depose-the-ayatollah/ar-AA1XfIDK",
+  "https://www.msn.com/en-gb/money/other/state-pension-age-rise-from-april-for-people-born-in-these-years/ar-AA1Xgalj",
+  "https://www.msn.com/en-gb/news/world/big-blasts-heard-over-dubai-as-people-run-for-cover-from-iranian-missiles/ar-AA1XghLS",
+  "https://www.msn.com/en-gb/health/other/study-claims-this-simple-brain-exercise-can-cut-dementia-risk-by-25/ar-AA1W1IlD",
+  "https://www.msn.com/en-gb/news/world/gibraltar-military-base-subject-to-eu-weapons-checks/ar-AA1Xcc7u",
+  "https://www.msn.com/en-gb/cars/news/the-best-ever-shooting-brakes/ss-AA1WM9Zx",
+  "https://www.msn.com/en-gb/cars/news/modern-car-headlights-are-blinding-britain-s-drivers/ar-AA1PkwUL"
+];
+
+const BING_WORDS = [
+  "resep sahur praktis kenyang lama","jadwal imsakiyah ramadhan terbaru","tips menjaga stamina puasa",
+  "menu buka puasa sehat","cara khatam quran sebulan","manfaat sedekah di bulan ramadhan",
+  "keutamaan malam lailatul qadar","resep kolak pisang enak","persiapan mudik lebaran aman",
+  "promo tiket kereta mudik","cara membuat ketupat lebaran","tips hemat belanja ramadhan",
+  "olahraga ringan saat puasa","manfaat buah kurma kesehatan","cara mengatur waktu tidur",
+  "baju lebaran terbaru 2026","niat puasa ramadhan lengkap","doa buka puasa shahih",
+  "tata cara shalat tarawih","kumpulan kultum ramadhan singkat","zakat fitrah online terpercaya",
+  "cara membuat kue kering","resep opor ayam lebaran","tradisi ramadhan di nusantara",
+  "tips kulit sehat saat puasa","resep minuman segar buka puasa","cara mengelola keuangan ramadhan",
+  "perlengkapan ibadah premium","jadwal buka puasa jakarta","tempat wisata religi populer",
+  "resep masakan daging sapi","tips diet sehat ramadhan","cara mengatasi bau mulut",
+  "manfaat puasa bagi lambung","ide bisnis jualan takjil","resep rendang asli padang",
+  "cara membuat hampers lebaran","doa harian bulan ramadhan","tata cara shalat ied",
+  "hukum sikat gigi puasa","cara menahan haus saat puasa","resep es buah segar",
+  "tips mudik pakai mobil","harga kurma ajwa terbaru","kumpulan ucapan selamat lebaran",
+  "cara bayar zakat mal","resep nastar lembut lumer","tips dekorasi rumah lebaran",
+  "manfaat madu untuk puasa","cara menjaga kesehatan mata","tips belajar saat puasa",
+  "resep sambal goreng ati","cara membuat kartu lebaran","jadwal kajian ramadhan online",
+  "resep ayam bakar madu","tips packing baju mudik","cara melatih anak puasa",
+  "resep puding coklat sutra","manfaat air putih cukup","cara cegah asam lambung",
+  "tips belanja baju lebaran","resep bakso sapi kenyal","cara simpan sayuran awet",
+  "tips wajah glowing ramadhan","resep soto ayam bening","cara bersihkan masjid musholla",
+  "tips aman meninggalkan rumah","resep sate kambing empuk","cara membuat ketupat janur",
+  "tips mengatur porsi makan","manfaat itikaf di masjid","resep es kelapa muda",
+  "cara buat link silaturahmi","tips pilih mukena dingin","resep kue putri salju",
+  "cara hilangkan ngantuk puasa","tips berkendara malam hari","resep martabak telur mini",
+  "cara menabung untuk lebaran","manfaat jalan kaki pagi","resep sayur lodeh gurih",
+  "tips beli emas investasi","cara membuat masker alami","resep ayam goreng serundeng",
+  "tips menjaga kebersihan hati","resep jus alpukat kental","cara rapihkan lemari baju",
+  "tips merawat tanaman puasa","resep pindang ikan patin","cara ganti oli mobil",
+  "tips pilih ban motor","resep seblak pedas nikmat"
+];
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+let linksM = [], wordsB = [];
+let cM = 0, cB = 0;
+let isMsnActive = false, isBingActive = false;
+let isPaused = false;
+let tMain = null, tSafety = null;
+let activeWin = null;
+let scrollTs = [];
+let popupBlocked = false;
+
+/* ═══════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════ */
+function shuffle(arr) {
+  let a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  for (let k = 0; k < 3; k++) a.sort(() => Math.random() - 0.5);
+  return a;
+}
+
+function cvid() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)))
+    .map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1) + min);
+}
+
+function log(msg, cls='') {
+  const box = document.getElementById('logBox');
+  const ts = new Date().toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const d = document.createElement('div');
+  d.className = 'log-entry ' + cls;
+  d.textContent = '[' + ts + '] ' + msg;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function setStatus(id, msg, cls='') {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.className = 'stat ' + cls;
+}
+
+function setInputs(disabled) {
+  document.querySelectorAll('.inp').forEach(el => el.disabled = disabled);
+}
+
+function closeWin() {
+  if (activeWin) { try { activeWin.close(); } catch(e){} activeWin = null; }
+}
+
+/* ═══════════════════════════════════════════
+   TOGGLE CARD
+═══════════════════════════════════════════ */
+function togCard(el, type) {
+  el.classList.toggle('off');
+  const card = document.getElementById('card' + type);
+  card.classList.toggle('disabled-card', el.classList.contains('off'));
+}
+
+/* ═══════════════════════════════════════════
+   SYNC TARGET DISPLAY
+═══════════════════════════════════════════ */
+document.getElementById('tgtM').addEventListener('input', function() {
+  document.getElementById('ofM').textContent = '/' + (this.value||0);
+});
+document.getElementById('tgtB').addEventListener('input', function() {
+  document.getElementById('ofB').textContent = '/' + (this.value||0);
+});
+
+/* ═══════════════════════════════════════════
+   SCROLL ANIMATION
+═══════════════════════════════════════════ */
+function startScroll(innerId, mode) {
+  // mode 'msn' = down3 up3 loop | mode 'bing' = down5 reset loop
+  stopScroll(innerId);
+  const el = document.getElementById(innerId);
+  const LH = 13; // px per step
+  const seq = mode === 'msn'
+    ? [0, LH*3, LH*6, LH*9, LH*6, LH*3, 0]       // ↓↓↓↑↑↑
+    : [0, LH*3, LH*6, LH*9, LH*12, LH*15, 0];      // ↓↓↓↓↓ reset
+
+  let i = 0;
+  const step = () => {
+    el.style.transform = 'translateY(-' + seq[i] + 'px)';
+    i = (i + 1) % seq.length;
+    const t = setTimeout(step, 2000);
+    scrollTs.push(t);
+  };
+  step();
+}
+
+function stopScroll(innerId) {
+  scrollTs.forEach(t => clearTimeout(t));
+  scrollTs = [];
+  const el = document.getElementById(innerId);
+  if (el) el.style.transform = 'translateY(0)';
+}
+
+function stopAllScroll() {
+  stopScroll('innerM');
+  stopScroll('innerB');
+}
+
+/* ═══════════════════════════════════════════
+   LAUNCH
+═══════════════════════════════════════════ */
+function launch() {
+  const useM = !document.getElementById('togM').classList.contains('off');
+  const useB = !document.getElementById('togB').classList.contains('off');
+  if (!useM && !useB) return alert('Aktifkan minimal satu Engine!');
+
+  linksM = shuffle(MSN_LINKS);
+  wordsB = shuffle(BING_WORDS);
+  cM = 0; cB = 0;
+
+  // Reset UI
+  document.getElementById('doneM').textContent = 0;
+  document.getElementById('doneB').textContent = 0;
+  document.getElementById('ofM').textContent = '/' + document.getElementById('tgtM').value;
+  document.getElementById('ofB').textContent = '/' + document.getElementById('tgtB').value;
+  document.getElementById('fillM').style.width = '0%';
+  document.getElementById('fillB').style.width = '0%';
+  document.getElementById('finishBanner').classList.remove('on');
+  document.getElementById('cardM').classList.remove('done');
+  document.getElementById('cardB').classList.remove('done');
+  setStatus('statM', 'Standby...', '');
+  setStatus('statB', useM ? 'Menunggu MSN...' : 'Siap...', '');
+
+  setInputs(true);
+  document.getElementById('btnMulai').disabled = true;
+  document.getElementById('btnJeda').classList.add('on');
+  document.getElementById('btnStop').classList.add('on');
+
+  isPaused = false;
+  popupBlocked = false;
+  document.getElementById('popWarn').classList.remove('show');
+
+  log('=== MISI DIMULAI ===', 'gold');
+
+  if (useM) {
+    isMsnActive = true;
+    document.getElementById('cardM').classList.add('active');
+    document.getElementById('prevM').classList.add('on');
+    runMsn();
+  } else {
+    isBingActive = true;
+    document.getElementById('cardB').classList.add('active');
+    document.getElementById('prevB').classList.add('on');
+    runBing();
+  }
+}
+
+/* ═══════════════════════════════════════════
+   MSN ENGINE
+═══════════════════════════════════════════ */
+function runMsn() {
+  if (isPaused || !isMsnActive) return;
+  if (linksM.length === 0) linksM = shuffle(MSN_LINKS);
+
+  const minD = parseInt(document.getElementById('minM').value) || 8;
+  const maxD = parseInt(document.getElementById('maxM').value) || 15;
+  const wait = rand(minD, maxD) * 1000;
+
+  const url = linksM.pop();
+  const shortUrl = url.split('/ar-')[0].split('/ss-')[0].split('/').slice(-1)[0].replace(/-/g,' ').substring(0,40);
+
+  setStatus('statM', '🌐 Membaca artikel MSN...', 'live');
+  log('MSN → ' + shortUrl + '...', 'cyan');
+
+  startScroll('innerM', 'msn');
+
+  try {
+    activeWin = window.open(url, '_blank');
+    if (!activeWin || activeWin.closed || typeof activeWin.closed === 'undefined') {
+      if (!popupBlocked) {
+        popupBlocked = true;
+        document.getElementById('popWarn').classList.add('show');
+        log('⚠️ Pop-up diblokir! Izinkan pop-up di browser.', 'gold');
+      }
+    }
+  } catch(e) {}
+
+  clearTimeout(tMain); clearTimeout(tSafety);
+  tMain   = setTimeout(() => nextM(), wait);
+  tSafety = setTimeout(() => nextM(), wait + 4000);
+}
+
+function nextM() {
+  clearTimeout(tMain); clearTimeout(tSafety);
+  stopAllScroll();
+  closeWin();
+
+  cM++;
+  document.getElementById('doneM').textContent = cM;
+  const tgt = parseInt(document.getElementById('tgtM').value);
+  document.getElementById('fillM').style.width = (cM / tgt * 100) + '%';
+  log('✓ MSN selesai ' + cM + '/' + tgt, 'green');
+
+  if (cM < tgt) {
+    setStatus('statM', '⏳ Jeda sebentar...', '');
+    tMain = setTimeout(runMsn, 2500);
+  } else {
+    // MSN done
+    isMsnActive = false;
+    document.getElementById('cardM').classList.remove('active');
+    document.getElementById('cardM').classList.add('done');
+    document.getElementById('prevM').classList.remove('on');
+    setStatus('statM', '🏆 MSN Selesai!', 'ok');
+    log('=== MSN MISSION SELESAI ===', 'gold');
+
+    const useB = !document.getElementById('togB').classList.contains('off');
+    if (useB) {
+      const cooldown = rand(4, 7) * 1000;
+      setStatus('statB', '⏳ Cooldown ' + (cooldown/1000) + 'dtk...', '');
+      log('Cooldown ' + (cooldown/1000) + ' detik sebelum Bing...', 'gold');
+      setTimeout(() => {
+        isBingActive = true;
+        document.getElementById('cardB').classList.add('active');
+        document.getElementById('prevB').classList.add('on');
+        runBing();
+      }, cooldown);
+    } else {
+      finishAll();
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════
+   BING ENGINE
+═══════════════════════════════════════════ */
+function runBing() {
+  if (isPaused || !isBingActive) return;
+  if (wordsB.length === 0) wordsB = shuffle(BING_WORDS);
+
+  const minD = parseInt(document.getElementById('minB').value) || 8;
+  const maxD = parseInt(document.getElementById('maxB').value) || 15;
+  const wait = rand(minD, maxD) * 1000;
+
+  const q = wordsB.pop();
+  const url = 'https://www.bing.com/search?q=' + encodeURIComponent(q) + '&qs=n&form=QBRE&cvid=' + cvid();
+
+  setStatus('statB', '🔎 Mencari: ' + q, 'live');
+  log('Bing → "' + q + '"', 'cyan');
+
+  startScroll('innerB', 'bing');
+
+  try {
+    activeWin = window.open(url, '_blank');
+    if (!activeWin || activeWin.closed || typeof activeWin.closed === 'undefined') {
+      if (!popupBlocked) {
+        popupBlocked = true;
+        document.getElementById('popWarn').classList.add('show');
+        log('⚠️ Pop-up diblokir! Izinkan pop-up di browser.', 'gold');
+      }
+    }
+  } catch(e) {}
+
+  clearTimeout(tMain); clearTimeout(tSafety);
+  tMain   = setTimeout(() => nextB(), wait);
+  tSafety = setTimeout(() => nextB(), wait + 5000);
+}
+
+function nextB() {
+  clearTimeout(tMain); clearTimeout(tSafety);
+  stopAllScroll();
+  closeWin();
+
+  cB++;
+  document.getElementById('doneB').textContent = cB;
+  const tgt = parseInt(document.getElementById('tgtB').value);
+  document.getElementById('fillB').style.width = (cB / tgt * 100) + '%';
+  log('✓ Bing selesai ' + cB + '/' + tgt, 'green');
+
+  if (cB < tgt) {
+    setStatus('statB', '⏳ Jeda sebentar...', '');
+    tMain = setTimeout(runBing, 2000);
+  } else {
+    finishAll();
+  }
+}
+
+/* ═══════════════════════════════════════════
+   PAUSE
+═══════════════════════════════════════════ */
+function togglePause() {
+  isPaused = !isPaused;
+  const btn = document.getElementById('btnJeda');
+  btn.textContent = isPaused ? 'LANJUT' : 'JEDA';
+  btn.style.background = isPaused ? '#333' : '';
+  btn.style.color = isPaused ? '#aaa' : '';
+
+  if (isPaused) {
+    clearTimeout(tMain); clearTimeout(tSafety);
+    stopAllScroll();
+    log('⏸ Dijeda.', 'gold');
+  } else {
+    log('▶ Dilanjutkan.', 'gold');
+    if (isMsnActive) runMsn();
+    else if (isBingActive) runBing();
+  }
+}
+
+/* ═══════════════════════════════════════════
+   STOP
+═══════════════════════════════════════════ */
+function stopAll() {
+  if (!confirm('Yakin ingin menghentikan misi?')) return;
+  clearTimeout(tMain); clearTimeout(tSafety);
+  stopAllScroll();
+  closeWin();
+  isMsnActive = false; isBingActive = false; isPaused = false;
+  resetUI();
+  log('🛑 Misi dihentikan manual.', 'gold');
+  setStatus('statM', 'Dihentikan.', '');
+  setStatus('statB', 'Dihentikan.', '');
+}
+
+/* ═══════════════════════════════════════════
+   FINISH
+═══════════════════════════════════════════ */
+function finishAll() {
+  closeWin();
+  stopAllScroll();
+  isMsnActive = false; isBingActive = false;
+
+  document.getElementById('cardB').classList.remove('active');
+  document.getElementById('cardB').classList.add('done');
+  document.getElementById('prevB').classList.remove('on');
+  setStatus('statB', '🏆 Bing Selesai!', 'ok');
+
+  document.getElementById('finishBanner').classList.add('on');
+  log('=== 🏆 SEMUA MISI SELESAI! ===', 'gold');
+
+  resetUI();
+  document.getElementById('btnMulai').textContent = 'MULAI MISI BARU';
+}
+
+function resetUI() {
+  setInputs(false);
+  document.getElementById('btnMulai').disabled = false;
+  document.getElementById('btnMulai').textContent = 'MULAI MISI';
+  document.getElementById('btnJeda').classList.remove('on');
+  document.getElementById('btnJeda').textContent = 'JEDA';
+  document.getElementById('btnJeda').style.background = '';
+  document.getElementById('btnJeda').style.color = '';
+  document.getElementById('btnStop').classList.remove('on');
+  document.getElementById('cardM').classList.remove('active');
+  document.getElementById('cardB').classList.remove('active');
+  document.getElementById('prevM').classList.remove('on');
+  document.getElementById('prevB').classList.remove('on');
+}
+
+/* ═══════════════════════════════════════════
+   LOGOUT
+═══════════════════════════════════════════ */
+function doLogout() {
+  clearTimeout(tMain); clearTimeout(tSafety);
+  stopAllScroll(); closeWin();
+  sessionStorage.removeItem('tbUser');
+  window.location.href = 'login.html';
+}
+</script>
+</body>
+</html>
